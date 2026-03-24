@@ -16,7 +16,7 @@
 #include "Util.h"
 
 #include "Vector.h"
-#include "api/v3/sat.pb.h"
+#include "api/v4/sat.pb.h"
 #include "parse_tle.h"
 #include "utils.h"
 
@@ -89,6 +89,19 @@ inline void fill_GeodeticPosition(const libsgp4::Eci &eci,
     out->set_altitude_km(geo.altitude);
 }
 
+orbit::Classification to_Classification(char c) {
+    switch (c) {
+    case 'U':
+        return orbit::Classification::CLASSIFICATION_UNCLASSIFIED;
+    case 'C':
+        return orbit::Classification::CLASSIFICATION_CLASSIFIED;
+    case 'S':
+        return orbit::Classification::CLASSIFICATION_SECRET;
+    default:
+        return orbit::Classification::CLASSIFICATION_UNSPECIFIED;
+    }
+}
+
 void parse_tle(const std::string &body, orbit::GetPropagationResponse *reply) {
     // libsgp4::DateTime utc(2026, 1, 2, 0, 0, 0.0);
     for (const auto &tlestruct : parser::parse_3le_direct(body)) {
@@ -99,8 +112,44 @@ void parse_tle(const std::string &body, orbit::GetPropagationResponse *reply) {
         orbit::Tle *ps_tle = reply->mutable_tle();
         ps_tle->set_satellite_name(tle.Name());
         ps_tle->set_satellite_number(tle.NoradNumber());
-        ps_tle->set_line1(tle.Line1());
-        ps_tle->set_line2(tle.Line2());
+        ps_tle->set_raw_line1(tle.Line1());
+        ps_tle->set_raw_line2(tle.Line2());
+
+        static const unsigned int TLE1_COL_NORADNUM = 2;
+        static const unsigned int TLE1_LEN_NORADNUM = 5;
+
+        std::string l1 = tle.Line1();
+
+        static const unsigned int TLE1_LEN_INTLDESC_A = 2;
+        static const unsigned int TLE1_LEN_INTLDESC_B = 3;
+        static const unsigned int TLE1_LEN_INTLDESC_C = 3;
+
+        orbit::Line1 *line1 = ps_tle->mutable_line1();
+        line1->set_satellite_number(tle.NoradNumber());
+        line1->set_classification(to_Classification('U'));
+        line1->set_launch_year(
+            std::stoi(tle.IntDesignator().substr(0, TLE1_LEN_INTLDESC_A)));
+        line1->set_launch_number(std::stoi(tle.IntDesignator().substr(
+            TLE1_LEN_INTLDESC_A, TLE1_LEN_INTLDESC_A + TLE1_LEN_INTLDESC_B)));
+        line1->set_launch_piece(tle.IntDesignator().substr(
+            TLE1_LEN_INTLDESC_A + TLE1_LEN_INTLDESC_B, TLE1_LEN_INTLDESC_C));
+        line1->set_epoch_year(tle.Epoch().Year());
+        line1->set_epoch_day(tle.Epoch().Day());
+        line1->set_first_derivative_mean_motion(tle.MeanMotionDt2());
+        line1->set_second_derivative_mean_motion(tle.MeanMotionDdt6());
+        line1->set_bstar(tle.BStar());
+        line1->set_ephemeris_type(0);
+        line1->set_element_set_number(999);
+
+        orbit::Line2 *line2 = ps_tle->mutable_line2();
+        line2->set_satellite_number(tle.NoradNumber());
+        line2->set_inclination(tle.Inclination(true));
+        line2->set_right_ascension(tle.RightAscendingNode(true));
+        line2->set_eccentricity(tle.Eccentricity());
+        line2->set_argument_of_perigee(tle.ArgumentPerigee(true));
+        line2->set_mean_anomaly(tle.MeanAnomaly(true));
+        line2->set_mean_motion(tle.MeanMotion());
+        line2->set_revolution_number(tle.OrbitNumber());
 
         orbit::OrbitElements *oe = ps_tle->mutable_orbit_elements();
         oe->set_semi_major_axis_km(0.0);

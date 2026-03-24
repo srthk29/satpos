@@ -8,7 +8,7 @@
 
 # add_library(proto-objects OBJECT "${CMAKE_CURRENT_LIST_DIR}/api/v1/sat.proto")
 # add_library(proto-objects STATIC)
-add_library(proto-objects STATIC "${CMAKE_CURRENT_LIST_DIR}/api/v3/sat.proto")
+add_library(proto-objects STATIC "${CMAKE_CURRENT_LIST_DIR}/api/v4/sat.proto")
 
 target_link_libraries(proto-objects PUBLIC protobuf::libprotobuf protobuf::libprotoc gRPC::grpc++)
 

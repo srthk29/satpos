@@ -20,6 +20,23 @@
 #include "parse_tle.h"
 #include "utils.h"
 
+static const unsigned int TLE1_COL_NORADNUM = 2;
+static const unsigned int TLE1_LEN_NORADNUM = 5;
+
+static const unsigned int TLE1_LEN_INTLDESC_A = 2;
+static const unsigned int TLE1_LEN_INTLDESC_B = 3;
+static const unsigned int TLE1_LEN_INTLDESC_C = 3;
+
+static const unsigned int TLE1_COL_EPOCH_A = 18;
+static const unsigned int TLE1_LEN_EPOCH_A = 2;
+static const unsigned int TLE1_COL_EPOCH_B = 20;
+static const unsigned int TLE1_LEN_EPOCH_B = 12;
+
+static const unsigned int TLE1_COL_EPHEMTYPE = 62;
+static const unsigned int TLE1_LEN_EPHEMTYPE = 1;
+static const unsigned int TLE1_COL_ELNUM = 64;
+static const unsigned int TLE1_LEN_ELNUM = 4;
+
 std::string get_tle(int catnr) {
     try {
         // What the previous example done there was simply
@@ -115,31 +132,25 @@ void parse_tle(const std::string &body, orbit::GetPropagationResponse *reply) {
         ps_tle->set_raw_line1(tle.Line1());
         ps_tle->set_raw_line2(tle.Line2());
 
-        static const unsigned int TLE1_COL_NORADNUM = 2;
-        static const unsigned int TLE1_LEN_NORADNUM = 5;
-
-        std::string l1 = tle.Line1();
-
-        static const unsigned int TLE1_LEN_INTLDESC_A = 2;
-        static const unsigned int TLE1_LEN_INTLDESC_B = 3;
-        static const unsigned int TLE1_LEN_INTLDESC_C = 3;
-
         orbit::Line1 *line1 = ps_tle->mutable_line1();
         line1->set_satellite_number(tle.NoradNumber());
-        line1->set_classification(to_Classification('U'));
+        line1->set_classification(to_Classification(
+            tle.Line1()[TLE1_COL_NORADNUM + TLE1_LEN_NORADNUM]));
         line1->set_launch_year(
             std::stoi(tle.IntDesignator().substr(0, TLE1_LEN_INTLDESC_A)));
         line1->set_launch_number(std::stoi(tle.IntDesignator().substr(
             TLE1_LEN_INTLDESC_A, TLE1_LEN_INTLDESC_A + TLE1_LEN_INTLDESC_B)));
         line1->set_launch_piece(tle.IntDesignator().substr(
             TLE1_LEN_INTLDESC_A + TLE1_LEN_INTLDESC_B, TLE1_LEN_INTLDESC_C));
-        line1->set_epoch_year(tle.Epoch().Year());
-        line1->set_epoch_day(tle.Epoch().Day());
+        line1->set_raw_epoch(std::stod(tle.Line1().substr(
+            TLE1_COL_EPOCH_A, TLE1_LEN_EPOCH_A + TLE1_LEN_EPOCH_B)));
+        line1->set_epoch(utils::to_unix_timestamp(tle.Epoch()));
         line1->set_first_derivative_mean_motion(tle.MeanMotionDt2());
         line1->set_second_derivative_mean_motion(tle.MeanMotionDdt6());
         line1->set_bstar(tle.BStar());
-        line1->set_ephemeris_type(0);
-        line1->set_element_set_number(999);
+        line1->set_ephemeris_type(std::atoi(&tle.Line1()[TLE1_COL_EPHEMTYPE]));
+        line1->set_element_set_number(
+            std::stoi(tle.Line1().substr(TLE1_COL_ELNUM, TLE1_LEN_ELNUM)));
 
         orbit::Line2 *line2 = ps_tle->mutable_line2();
         line2->set_satellite_number(tle.NoradNumber());

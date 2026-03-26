@@ -125,12 +125,12 @@ inline constexpr Line1::Impl_::Impl_(
         classification_{static_cast< ::orbit::Classification >(0)},
         launch_year_{0},
         launch_number_{0},
-        epoch_day_{0},
+        raw_epoch_{0},
+        epoch_{::int64_t{0}},
         first_derivative_mean_motion_{0},
-        epoch_year_{0},
-        ephemeris_type_{0},
         second_derivative_mean_motion_{0},
         bstar_{0},
+        ephemeris_type_{0},
         element_set_number_{0} {}
 
 template <typename>
@@ -403,8 +403,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.launch_year_),
         PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.launch_number_),
         PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.launch_piece_),
-        PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.epoch_year_),
-        PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.epoch_day_),
+        PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.raw_epoch_),
+        PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.epoch_),
         PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.first_derivative_mean_motion_),
         PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.second_derivative_mean_motion_),
         PROTOBUF_FIELD_OFFSET(::orbit::Line1, _impl_.bstar_),
@@ -415,12 +415,12 @@ const ::uint32_t
         3,
         4,
         0,
-        7,
         5,
         6,
+        7,
+        8,
         9,
         10,
-        8,
         11,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::orbit::Line2, _impl_._has_bits_),
@@ -517,45 +517,45 @@ const char descriptor_table_protodef_api_2fv4_2fsat_2eproto[] ABSL_ATTRIBUTE_SEC
     "ts\022\032\n\022semi_major_axis_km\030\001 \001(\001\022\024\n\014eccent"
     "ricity\030\002 \001(\001\022\027\n\017inclination_deg\030\003 \001(\001\022\020\n"
     "\010raan_deg\030\004 \001(\001\022\037\n\027argument_of_perigee_d"
-    "eg\030\005 \001(\001\022\030\n\020true_anomaly_deg\030\006 \001(\001\"\311\002\n\005L"
+    "eg\030\005 \001(\001\022\030\n\020true_anomaly_deg\030\006 \001(\001\"\304\002\n\005L"
     "ine1\022\030\n\020satellite_number\030\001 \001(\005\022-\n\016classi"
     "fication\030\002 \001(\0162\025.orbit.Classification\022\023\n"
     "\013launch_year\030\003 \001(\005\022\025\n\rlaunch_number\030\004 \001("
-    "\005\022\024\n\014launch_piece\030\005 \001(\t\022\022\n\nepoch_year\030\006 "
-    "\001(\005\022\021\n\tepoch_day\030\007 \001(\001\022$\n\034first_derivati"
-    "ve_mean_motion\030\010 \001(\001\022%\n\035second_derivativ"
-    "e_mean_motion\030\t \001(\001\022\r\n\005bstar\030\n \001(\001\022\026\n\016ep"
-    "hemeris_type\030\013 \001(\005\022\032\n\022element_set_number"
-    "\030\014 \001(\005\"\310\001\n\005Line2\022\030\n\020satellite_number\030\001 \001"
-    "(\005\022\023\n\013inclination\030\002 \001(\001\022\027\n\017right_ascensi"
-    "on\030\003 \001(\001\022\024\n\014eccentricity\030\004 \001(\001\022\033\n\023argume"
-    "nt_of_perigee\030\005 \001(\001\022\024\n\014mean_anomaly\030\006 \001("
-    "\001\022\023\n\013mean_motion\030\007 \001(\001\022\031\n\021revolution_num"
-    "ber\030\010 \001(\005\"\261\001\n\013Propagation\022)\n\005epoch\030\001 \001(\013"
-    "2\032.google.protobuf.Timestamp\022!\n\005state\030\002 "
-    "\001(\0132\022.orbit.StateVector\022)\n\010geodetic\030\003 \001("
-    "\0132\027.orbit.GeodeticPosition\022)\n\npropagator"
-    "\030\004 \001(\0162\025.orbit.PropagatorType\"1\n\025GetProp"
-    "agationRequest\022\030\n\020satellite_number\030\001 \001(\r"
-    "\"\331\001\n\026GetPropagationResponse\022\027\n\003tle\030\001 \001(\013"
-    "2\n.orbit.Tle\022*\n\007tle_age\030\002 \001(\0132\031.google.p"
-    "rotobuf.Duration\022(\n\014at_tle_epoch\030\003 \001(\0132\022"
-    ".orbit.Propagation\022&\n\nat_now_utc\030\004 \001(\0132\022"
-    ".orbit.Propagation\022(\n\014propagations\030\005 \003(\013"
-    "2\022.orbit.Propagation*~\n\016ReferenceFrame\022\037"
-    "\n\033REFERENCE_FRAME_UNSPECIFIED\020\000\022\030\n\024REFER"
-    "ENCE_FRAME_TEME\020\001\022\027\n\023REFERENCE_FRAME_ECI"
-    "\020\002\022\030\n\024REFERENCE_FRAME_ECEF\020\003*\204\001\n\016Propaga"
-    "torType\022\037\n\033PROPAGATOR_TYPE_UNSPECIFIED\020\000"
-    "\022\030\n\024PROPAGATOR_TYPE_SGP4\020\001\022\030\n\024PROPAGATOR"
-    "_TYPE_SDP4\020\002\022\035\n\031PROPAGATOR_TYPE_NUMERICA"
-    "L\020\003*\213\001\n\016Classification\022\036\n\032CLASSIFICATION"
-    "_UNSPECIFIED\020\000\022\037\n\033CLASSIFICATION_UNCLASS"
-    "IFIED\020\001\022\035\n\031CLASSIFICATION_CLASSIFIED\020\002\022\031"
-    "\n\025CLASSIFICATION_SECRET\020\0032c\n\022Propagation"
-    "Service\022M\n\016GetPropagation\022\034.orbit.GetPro"
-    "pagationRequest\032\035.orbit.GetPropagationRe"
-    "sponseB\nZ\010proto/v4b\006proto3"
+    "\005\022\024\n\014launch_piece\030\005 \001(\t\022\021\n\traw_epoch\030\006 \001"
+    "(\001\022\r\n\005epoch\030\007 \001(\003\022$\n\034first_derivative_me"
+    "an_motion\030\010 \001(\001\022%\n\035second_derivative_mea"
+    "n_motion\030\t \001(\001\022\r\n\005bstar\030\n \001(\001\022\026\n\016ephemer"
+    "is_type\030\013 \001(\005\022\032\n\022element_set_number\030\014 \001("
+    "\005\"\310\001\n\005Line2\022\030\n\020satellite_number\030\001 \001(\005\022\023\n"
+    "\013inclination\030\002 \001(\001\022\027\n\017right_ascension\030\003 "
+    "\001(\001\022\024\n\014eccentricity\030\004 \001(\001\022\033\n\023argument_of"
+    "_perigee\030\005 \001(\001\022\024\n\014mean_anomaly\030\006 \001(\001\022\023\n\013"
+    "mean_motion\030\007 \001(\001\022\031\n\021revolution_number\030\010"
+    " \001(\005\"\261\001\n\013Propagation\022)\n\005epoch\030\001 \001(\0132\032.go"
+    "ogle.protobuf.Timestamp\022!\n\005state\030\002 \001(\0132\022"
+    ".orbit.StateVector\022)\n\010geodetic\030\003 \001(\0132\027.o"
+    "rbit.GeodeticPosition\022)\n\npropagator\030\004 \001("
+    "\0162\025.orbit.PropagatorType\"1\n\025GetPropagati"
+    "onRequest\022\030\n\020satellite_number\030\001 \001(\r\"\331\001\n\026"
+    "GetPropagationResponse\022\027\n\003tle\030\001 \001(\0132\n.or"
+    "bit.Tle\022*\n\007tle_age\030\002 \001(\0132\031.google.protob"
+    "uf.Duration\022(\n\014at_tle_epoch\030\003 \001(\0132\022.orbi"
+    "t.Propagation\022&\n\nat_now_utc\030\004 \001(\0132\022.orbi"
+    "t.Propagation\022(\n\014propagations\030\005 \003(\0132\022.or"
+    "bit.Propagation*~\n\016ReferenceFrame\022\037\n\033REF"
+    "ERENCE_FRAME_UNSPECIFIED\020\000\022\030\n\024REFERENCE_"
+    "FRAME_TEME\020\001\022\027\n\023REFERENCE_FRAME_ECI\020\002\022\030\n"
+    "\024REFERENCE_FRAME_ECEF\020\003*\204\001\n\016PropagatorTy"
+    "pe\022\037\n\033PROPAGATOR_TYPE_UNSPECIFIED\020\000\022\030\n\024P"
+    "ROPAGATOR_TYPE_SGP4\020\001\022\030\n\024PROPAGATOR_TYPE"
+    "_SDP4\020\002\022\035\n\031PROPAGATOR_TYPE_NUMERICAL\020\003*\213"
+    "\001\n\016Classification\022\036\n\032CLASSIFICATION_UNSP"
+    "ECIFIED\020\000\022\037\n\033CLASSIFICATION_UNCLASSIFIED"
+    "\020\001\022\035\n\031CLASSIFICATION_CLASSIFIED\020\002\022\031\n\025CLA"
+    "SSIFICATION_SECRET\020\0032c\n\022PropagationServi"
+    "ce\022M\n\016GetPropagation\022\034.orbit.GetPropagat"
+    "ionRequest\032\035.orbit.GetPropagationRespons"
+    "eB\nZ\010proto/v4b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_api_2fv4_2fsat_2eproto_deps[2] = {
@@ -566,7 +566,7 @@ static ::absl::once_flag descriptor_table_api_2fv4_2fsat_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_api_2fv4_2fsat_2eproto = {
     false,
     false,
-    2266,
+    2261,
     descriptor_table_protodef_api_2fv4_2fsat_2eproto,
     "api/v4/sat.proto",
     &descriptor_table_api_2fv4_2fsat_2eproto_once,
@@ -2623,24 +2623,24 @@ Line1::_table_ = {
     // string launch_piece = 5;
     {::_pbi::TcParser::FastUS1,
      {42, 0, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.launch_piece_)}},
-    // int32 epoch_year = 6;
-    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Line1, _impl_.epoch_year_), 7>(),
-     {48, 7, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.epoch_year_)}},
-    // double epoch_day = 7;
+    // double raw_epoch = 6;
     {::_pbi::TcParser::FastF64S1,
-     {57, 5, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.epoch_day_)}},
+     {49, 5, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.raw_epoch_)}},
+    // int64 epoch = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(Line1, _impl_.epoch_), 6>(),
+     {56, 6, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.epoch_)}},
     // double first_derivative_mean_motion = 8;
     {::_pbi::TcParser::FastF64S1,
-     {65, 6, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.first_derivative_mean_motion_)}},
+     {65, 7, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.first_derivative_mean_motion_)}},
     // double second_derivative_mean_motion = 9;
     {::_pbi::TcParser::FastF64S1,
-     {73, 9, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.second_derivative_mean_motion_)}},
+     {73, 8, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.second_derivative_mean_motion_)}},
     // double bstar = 10;
     {::_pbi::TcParser::FastF64S1,
-     {81, 10, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.bstar_)}},
+     {81, 9, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.bstar_)}},
     // int32 ephemeris_type = 11;
-    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Line1, _impl_.ephemeris_type_), 8>(),
-     {88, 8, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.ephemeris_type_)}},
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Line1, _impl_.ephemeris_type_), 10>(),
+     {88, 10, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.ephemeris_type_)}},
     // int32 element_set_number = 12;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Line1, _impl_.element_set_number_), 11>(),
      {96, 11, 0, PROTOBUF_FIELD_OFFSET(Line1, _impl_.element_set_number_)}},
@@ -2665,23 +2665,23 @@ Line1::_table_ = {
     // string launch_piece = 5;
     {PROTOBUF_FIELD_OFFSET(Line1, _impl_.launch_piece_), _Internal::kHasBitsOffset + 0, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-    // int32 epoch_year = 6;
-    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.epoch_year_), _Internal::kHasBitsOffset + 7, 0,
-    (0 | ::_fl::kFcOptional | ::_fl::kInt32)},
-    // double epoch_day = 7;
-    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.epoch_day_), _Internal::kHasBitsOffset + 5, 0,
+    // double raw_epoch = 6;
+    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.raw_epoch_), _Internal::kHasBitsOffset + 5, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+    // int64 epoch = 7;
+    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.epoch_), _Internal::kHasBitsOffset + 6, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kInt64)},
     // double first_derivative_mean_motion = 8;
-    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.first_derivative_mean_motion_), _Internal::kHasBitsOffset + 6, 0,
+    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.first_derivative_mean_motion_), _Internal::kHasBitsOffset + 7, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
     // double second_derivative_mean_motion = 9;
-    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.second_derivative_mean_motion_), _Internal::kHasBitsOffset + 9, 0,
+    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.second_derivative_mean_motion_), _Internal::kHasBitsOffset + 8, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
     // double bstar = 10;
-    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.bstar_), _Internal::kHasBitsOffset + 10, 0,
+    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.bstar_), _Internal::kHasBitsOffset + 9, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
     // int32 ephemeris_type = 11;
-    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.ephemeris_type_), _Internal::kHasBitsOffset + 8, 0,
+    {PROTOBUF_FIELD_OFFSET(Line1, _impl_.ephemeris_type_), _Internal::kHasBitsOffset + 10, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kInt32)},
     // int32 element_set_number = 12;
     {PROTOBUF_FIELD_OFFSET(Line1, _impl_.element_set_number_), _Internal::kHasBitsOffset + 11, 0,
@@ -2707,13 +2707,13 @@ PROTOBUF_NOINLINE void Line1::Clear() {
   }
   if ((cached_has_bits & 0x000000feu) != 0) {
     ::memset(&_impl_.satellite_number_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.epoch_year_) -
-        reinterpret_cast<char*>(&_impl_.satellite_number_)) + sizeof(_impl_.epoch_year_));
+        reinterpret_cast<char*>(&_impl_.first_derivative_mean_motion_) -
+        reinterpret_cast<char*>(&_impl_.satellite_number_)) + sizeof(_impl_.first_derivative_mean_motion_));
   }
   if ((cached_has_bits & 0x00000f00u) != 0) {
-    ::memset(&_impl_.ephemeris_type_, 0, static_cast<::size_t>(
+    ::memset(&_impl_.second_derivative_mean_motion_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.element_set_number_) -
-        reinterpret_cast<char*>(&_impl_.ephemeris_type_)) + sizeof(_impl_.element_set_number_));
+        reinterpret_cast<char*>(&_impl_.second_derivative_mean_motion_)) + sizeof(_impl_.element_set_number_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2780,26 +2780,26 @@ PROTOBUF_NOINLINE void Line1::Clear() {
     }
   }
 
-  // int32 epoch_year = 6;
-  if ((this_._impl_._has_bits_[0] & 0x00000080u) != 0) {
-    if (this_._internal_epoch_year() != 0) {
-      target =
-          ::google::protobuf::internal::WireFormatLite::WriteInt32ToArrayWithField<6>(
-              stream, this_._internal_epoch_year(), target);
+  // double raw_epoch = 6;
+  if ((this_._impl_._has_bits_[0] & 0x00000020u) != 0) {
+    if (::absl::bit_cast<::uint64_t>(this_._internal_raw_epoch()) != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteDoubleToArray(
+          6, this_._internal_raw_epoch(), target);
     }
   }
 
-  // double epoch_day = 7;
-  if ((this_._impl_._has_bits_[0] & 0x00000020u) != 0) {
-    if (::absl::bit_cast<::uint64_t>(this_._internal_epoch_day()) != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteDoubleToArray(
-          7, this_._internal_epoch_day(), target);
+  // int64 epoch = 7;
+  if ((this_._impl_._has_bits_[0] & 0x00000040u) != 0) {
+    if (this_._internal_epoch() != 0) {
+      target =
+          ::google::protobuf::internal::WireFormatLite::WriteInt64ToArrayWithField<7>(
+              stream, this_._internal_epoch(), target);
     }
   }
 
   // double first_derivative_mean_motion = 8;
-  if ((this_._impl_._has_bits_[0] & 0x00000040u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000080u) != 0) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_first_derivative_mean_motion()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2808,7 +2808,7 @@ PROTOBUF_NOINLINE void Line1::Clear() {
   }
 
   // double second_derivative_mean_motion = 9;
-  if ((this_._impl_._has_bits_[0] & 0x00000200u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000100u) != 0) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_second_derivative_mean_motion()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2817,7 +2817,7 @@ PROTOBUF_NOINLINE void Line1::Clear() {
   }
 
   // double bstar = 10;
-  if ((this_._impl_._has_bits_[0] & 0x00000400u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000200u) != 0) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_bstar()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2826,7 +2826,7 @@ PROTOBUF_NOINLINE void Line1::Clear() {
   }
 
   // int32 ephemeris_type = 11;
-  if ((this_._impl_._has_bits_[0] & 0x00000100u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000400u) != 0) {
     if (this_._internal_ephemeris_type() != 0) {
       target =
           ::google::protobuf::internal::WireFormatLite::WriteInt32ToArrayWithField<11>(
@@ -2904,44 +2904,44 @@ PROTOBUF_NOINLINE void Line1::Clear() {
             this_._internal_launch_number());
       }
     }
-    // double epoch_day = 7;
+    // double raw_epoch = 6;
     if ((cached_has_bits & 0x00000020u) != 0) {
-      if (::absl::bit_cast<::uint64_t>(this_._internal_epoch_day()) != 0) {
+      if (::absl::bit_cast<::uint64_t>(this_._internal_raw_epoch()) != 0) {
         total_size += 9;
       }
     }
-    // double first_derivative_mean_motion = 8;
+    // int64 epoch = 7;
     if ((cached_has_bits & 0x00000040u) != 0) {
+      if (this_._internal_epoch() != 0) {
+        total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+            this_._internal_epoch());
+      }
+    }
+    // double first_derivative_mean_motion = 8;
+    if ((cached_has_bits & 0x00000080u) != 0) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_first_derivative_mean_motion()) != 0) {
         total_size += 9;
       }
     }
-    // int32 epoch_year = 6;
-    if ((cached_has_bits & 0x00000080u) != 0) {
-      if (this_._internal_epoch_year() != 0) {
-        total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
-            this_._internal_epoch_year());
-      }
-    }
   }
   if ((cached_has_bits & 0x00000f00u) != 0) {
-    // int32 ephemeris_type = 11;
-    if ((cached_has_bits & 0x00000100u) != 0) {
-      if (this_._internal_ephemeris_type() != 0) {
-        total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
-            this_._internal_ephemeris_type());
-      }
-    }
     // double second_derivative_mean_motion = 9;
-    if ((cached_has_bits & 0x00000200u) != 0) {
+    if ((cached_has_bits & 0x00000100u) != 0) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_second_derivative_mean_motion()) != 0) {
         total_size += 9;
       }
     }
     // double bstar = 10;
-    if ((cached_has_bits & 0x00000400u) != 0) {
+    if ((cached_has_bits & 0x00000200u) != 0) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_bstar()) != 0) {
         total_size += 9;
+      }
+    }
+    // int32 ephemeris_type = 11;
+    if ((cached_has_bits & 0x00000400u) != 0) {
+      if (this_._internal_ephemeris_type() != 0) {
+        total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
+            this_._internal_ephemeris_type());
       }
     }
     // int32 element_set_number = 12;
@@ -2996,35 +2996,35 @@ void Line1::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::p
       }
     }
     if ((cached_has_bits & 0x00000020u) != 0) {
-      if (::absl::bit_cast<::uint64_t>(from._internal_epoch_day()) != 0) {
-        _this->_impl_.epoch_day_ = from._impl_.epoch_day_;
+      if (::absl::bit_cast<::uint64_t>(from._internal_raw_epoch()) != 0) {
+        _this->_impl_.raw_epoch_ = from._impl_.raw_epoch_;
       }
     }
     if ((cached_has_bits & 0x00000040u) != 0) {
-      if (::absl::bit_cast<::uint64_t>(from._internal_first_derivative_mean_motion()) != 0) {
-        _this->_impl_.first_derivative_mean_motion_ = from._impl_.first_derivative_mean_motion_;
+      if (from._internal_epoch() != 0) {
+        _this->_impl_.epoch_ = from._impl_.epoch_;
       }
     }
     if ((cached_has_bits & 0x00000080u) != 0) {
-      if (from._internal_epoch_year() != 0) {
-        _this->_impl_.epoch_year_ = from._impl_.epoch_year_;
+      if (::absl::bit_cast<::uint64_t>(from._internal_first_derivative_mean_motion()) != 0) {
+        _this->_impl_.first_derivative_mean_motion_ = from._impl_.first_derivative_mean_motion_;
       }
     }
   }
   if ((cached_has_bits & 0x00000f00u) != 0) {
     if ((cached_has_bits & 0x00000100u) != 0) {
-      if (from._internal_ephemeris_type() != 0) {
-        _this->_impl_.ephemeris_type_ = from._impl_.ephemeris_type_;
-      }
-    }
-    if ((cached_has_bits & 0x00000200u) != 0) {
       if (::absl::bit_cast<::uint64_t>(from._internal_second_derivative_mean_motion()) != 0) {
         _this->_impl_.second_derivative_mean_motion_ = from._impl_.second_derivative_mean_motion_;
       }
     }
-    if ((cached_has_bits & 0x00000400u) != 0) {
+    if ((cached_has_bits & 0x00000200u) != 0) {
       if (::absl::bit_cast<::uint64_t>(from._internal_bstar()) != 0) {
         _this->_impl_.bstar_ = from._impl_.bstar_;
+      }
+    }
+    if ((cached_has_bits & 0x00000400u) != 0) {
+      if (from._internal_ephemeris_type() != 0) {
+        _this->_impl_.ephemeris_type_ = from._impl_.ephemeris_type_;
       }
     }
     if ((cached_has_bits & 0x00000800u) != 0) {

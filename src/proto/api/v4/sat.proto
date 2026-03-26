@@ -77,8 +77,8 @@ message Line1 {
     int32 launch_year = 3;
     int32 launch_number = 4;
     string launch_piece = 5;
-    int32 epoch_year = 6;
-    double epoch_day = 7;
+    double raw_epoch = 6;
+    int64 epoch = 7;
     double first_derivative_mean_motion = 8;
     double second_derivative_mean_motion = 9;
     double bstar = 10;

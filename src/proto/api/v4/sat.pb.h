@@ -1127,12 +1127,12 @@ class Line1 final : public ::google::protobuf::Message
     kClassificationFieldNumber = 2,
     kLaunchYearFieldNumber = 3,
     kLaunchNumberFieldNumber = 4,
-    kEpochDayFieldNumber = 7,
+    kRawEpochFieldNumber = 6,
+    kEpochFieldNumber = 7,
     kFirstDerivativeMeanMotionFieldNumber = 8,
-    kEpochYearFieldNumber = 6,
-    kEphemerisTypeFieldNumber = 11,
     kSecondDerivativeMeanMotionFieldNumber = 9,
     kBstarFieldNumber = 10,
+    kEphemerisTypeFieldNumber = 11,
     kElementSetNumberFieldNumber = 12,
   };
   // string launch_piece = 5;
@@ -1190,14 +1190,24 @@ class Line1 final : public ::google::protobuf::Message
   void _internal_set_launch_number(::int32_t value);
 
   public:
-  // double epoch_day = 7;
-  void clear_epoch_day() ;
-  double epoch_day() const;
-  void set_epoch_day(double value);
+  // double raw_epoch = 6;
+  void clear_raw_epoch() ;
+  double raw_epoch() const;
+  void set_raw_epoch(double value);
 
   private:
-  double _internal_epoch_day() const;
-  void _internal_set_epoch_day(double value);
+  double _internal_raw_epoch() const;
+  void _internal_set_raw_epoch(double value);
+
+  public:
+  // int64 epoch = 7;
+  void clear_epoch() ;
+  ::int64_t epoch() const;
+  void set_epoch(::int64_t value);
+
+  private:
+  ::int64_t _internal_epoch() const;
+  void _internal_set_epoch(::int64_t value);
 
   public:
   // double first_derivative_mean_motion = 8;
@@ -1208,26 +1218,6 @@ class Line1 final : public ::google::protobuf::Message
   private:
   double _internal_first_derivative_mean_motion() const;
   void _internal_set_first_derivative_mean_motion(double value);
-
-  public:
-  // int32 epoch_year = 6;
-  void clear_epoch_year() ;
-  ::int32_t epoch_year() const;
-  void set_epoch_year(::int32_t value);
-
-  private:
-  ::int32_t _internal_epoch_year() const;
-  void _internal_set_epoch_year(::int32_t value);
-
-  public:
-  // int32 ephemeris_type = 11;
-  void clear_ephemeris_type() ;
-  ::int32_t ephemeris_type() const;
-  void set_ephemeris_type(::int32_t value);
-
-  private:
-  ::int32_t _internal_ephemeris_type() const;
-  void _internal_set_ephemeris_type(::int32_t value);
 
   public:
   // double second_derivative_mean_motion = 9;
@@ -1248,6 +1238,16 @@ class Line1 final : public ::google::protobuf::Message
   private:
   double _internal_bstar() const;
   void _internal_set_bstar(double value);
+
+  public:
+  // int32 ephemeris_type = 11;
+  void clear_ephemeris_type() ;
+  ::int32_t ephemeris_type() const;
+  void set_ephemeris_type(::int32_t value);
+
+  private:
+  ::int32_t _internal_ephemeris_type() const;
+  void _internal_set_ephemeris_type(::int32_t value);
 
   public:
   // int32 element_set_number = 12;
@@ -1291,12 +1291,12 @@ class Line1 final : public ::google::protobuf::Message
     int classification_;
     ::int32_t launch_year_;
     ::int32_t launch_number_;
-    double epoch_day_;
+    double raw_epoch_;
+    ::int64_t epoch_;
     double first_derivative_mean_motion_;
-    ::int32_t epoch_year_;
-    ::int32_t ephemeris_type_;
     double second_derivative_mean_motion_;
     double bstar_;
+    ::int32_t ephemeris_type_;
     ::int32_t element_set_number_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -4066,59 +4066,59 @@ inline void Line1::set_allocated_launch_piece(::std::string* PROTOBUF_NULLABLE v
   // @@protoc_insertion_point(field_set_allocated:orbit.Line1.launch_piece)
 }
 
-// int32 epoch_year = 6;
-inline void Line1::clear_epoch_year() {
+// double raw_epoch = 6;
+inline void Line1::clear_raw_epoch() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.epoch_year_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000080u;
-}
-inline ::int32_t Line1::epoch_year() const {
-  // @@protoc_insertion_point(field_get:orbit.Line1.epoch_year)
-  return _internal_epoch_year();
-}
-inline void Line1::set_epoch_year(::int32_t value) {
-  _internal_set_epoch_year(value);
-  _impl_._has_bits_[0] |= 0x00000080u;
-  // @@protoc_insertion_point(field_set:orbit.Line1.epoch_year)
-}
-inline ::int32_t Line1::_internal_epoch_year() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.epoch_year_;
-}
-inline void Line1::_internal_set_epoch_year(::int32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.epoch_year_ = value;
-}
-
-// double epoch_day = 7;
-inline void Line1::clear_epoch_day() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.epoch_day_ = 0;
+  _impl_.raw_epoch_ = 0;
   _impl_._has_bits_[0] &= ~0x00000020u;
 }
-inline double Line1::epoch_day() const {
-  // @@protoc_insertion_point(field_get:orbit.Line1.epoch_day)
-  return _internal_epoch_day();
+inline double Line1::raw_epoch() const {
+  // @@protoc_insertion_point(field_get:orbit.Line1.raw_epoch)
+  return _internal_raw_epoch();
 }
-inline void Line1::set_epoch_day(double value) {
-  _internal_set_epoch_day(value);
+inline void Line1::set_raw_epoch(double value) {
+  _internal_set_raw_epoch(value);
   _impl_._has_bits_[0] |= 0x00000020u;
-  // @@protoc_insertion_point(field_set:orbit.Line1.epoch_day)
+  // @@protoc_insertion_point(field_set:orbit.Line1.raw_epoch)
 }
-inline double Line1::_internal_epoch_day() const {
+inline double Line1::_internal_raw_epoch() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.epoch_day_;
+  return _impl_.raw_epoch_;
 }
-inline void Line1::_internal_set_epoch_day(double value) {
+inline void Line1::_internal_set_raw_epoch(double value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.epoch_day_ = value;
+  _impl_.raw_epoch_ = value;
+}
+
+// int64 epoch = 7;
+inline void Line1::clear_epoch() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.epoch_ = ::int64_t{0};
+  _impl_._has_bits_[0] &= ~0x00000040u;
+}
+inline ::int64_t Line1::epoch() const {
+  // @@protoc_insertion_point(field_get:orbit.Line1.epoch)
+  return _internal_epoch();
+}
+inline void Line1::set_epoch(::int64_t value) {
+  _internal_set_epoch(value);
+  _impl_._has_bits_[0] |= 0x00000040u;
+  // @@protoc_insertion_point(field_set:orbit.Line1.epoch)
+}
+inline ::int64_t Line1::_internal_epoch() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.epoch_;
+}
+inline void Line1::_internal_set_epoch(::int64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.epoch_ = value;
 }
 
 // double first_derivative_mean_motion = 8;
 inline void Line1::clear_first_derivative_mean_motion() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.first_derivative_mean_motion_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000040u;
+  _impl_._has_bits_[0] &= ~0x00000080u;
 }
 inline double Line1::first_derivative_mean_motion() const {
   // @@protoc_insertion_point(field_get:orbit.Line1.first_derivative_mean_motion)
@@ -4126,7 +4126,7 @@ inline double Line1::first_derivative_mean_motion() const {
 }
 inline void Line1::set_first_derivative_mean_motion(double value) {
   _internal_set_first_derivative_mean_motion(value);
-  _impl_._has_bits_[0] |= 0x00000040u;
+  _impl_._has_bits_[0] |= 0x00000080u;
   // @@protoc_insertion_point(field_set:orbit.Line1.first_derivative_mean_motion)
 }
 inline double Line1::_internal_first_derivative_mean_motion() const {
@@ -4142,7 +4142,7 @@ inline void Line1::_internal_set_first_derivative_mean_motion(double value) {
 inline void Line1::clear_second_derivative_mean_motion() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.second_derivative_mean_motion_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000200u;
+  _impl_._has_bits_[0] &= ~0x00000100u;
 }
 inline double Line1::second_derivative_mean_motion() const {
   // @@protoc_insertion_point(field_get:orbit.Line1.second_derivative_mean_motion)
@@ -4150,7 +4150,7 @@ inline double Line1::second_derivative_mean_motion() const {
 }
 inline void Line1::set_second_derivative_mean_motion(double value) {
   _internal_set_second_derivative_mean_motion(value);
-  _impl_._has_bits_[0] |= 0x00000200u;
+  _impl_._has_bits_[0] |= 0x00000100u;
   // @@protoc_insertion_point(field_set:orbit.Line1.second_derivative_mean_motion)
 }
 inline double Line1::_internal_second_derivative_mean_motion() const {
@@ -4166,7 +4166,7 @@ inline void Line1::_internal_set_second_derivative_mean_motion(double value) {
 inline void Line1::clear_bstar() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bstar_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000400u;
+  _impl_._has_bits_[0] &= ~0x00000200u;
 }
 inline double Line1::bstar() const {
   // @@protoc_insertion_point(field_get:orbit.Line1.bstar)
@@ -4174,7 +4174,7 @@ inline double Line1::bstar() const {
 }
 inline void Line1::set_bstar(double value) {
   _internal_set_bstar(value);
-  _impl_._has_bits_[0] |= 0x00000400u;
+  _impl_._has_bits_[0] |= 0x00000200u;
   // @@protoc_insertion_point(field_set:orbit.Line1.bstar)
 }
 inline double Line1::_internal_bstar() const {
@@ -4190,7 +4190,7 @@ inline void Line1::_internal_set_bstar(double value) {
 inline void Line1::clear_ephemeris_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ephemeris_type_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000100u;
+  _impl_._has_bits_[0] &= ~0x00000400u;
 }
 inline ::int32_t Line1::ephemeris_type() const {
   // @@protoc_insertion_point(field_get:orbit.Line1.ephemeris_type)
@@ -4198,7 +4198,7 @@ inline ::int32_t Line1::ephemeris_type() const {
 }
 inline void Line1::set_ephemeris_type(::int32_t value) {
   _internal_set_ephemeris_type(value);
-  _impl_._has_bits_[0] |= 0x00000100u;
+  _impl_._has_bits_[0] |= 0x00000400u;
   // @@protoc_insertion_point(field_set:orbit.Line1.ephemeris_type)
 }
 inline ::int32_t Line1::_internal_ephemeris_type() const {

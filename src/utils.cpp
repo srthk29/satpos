@@ -1,6 +1,7 @@
 #include <ctime>
 
 #include <DateTime.h>
+#include <fstream>
 #include "utils.h"
 
 time_t utils::to_unix_timestamp(const libsgp4::DateTime& dt) {
@@ -14,4 +15,14 @@ time_t utils::to_unix_timestamp(const libsgp4::DateTime& dt) {
     tm.tm_isdst = 0;                // UTC
 
     return timegm(&tm);              // converts UTC → Unix epoch
+}
+
+std::string utils::read_file(const std::string& filename) {
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        throw std::runtime_error("failed to open file: " + filename);
+    }
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    return buffer.str();
 }

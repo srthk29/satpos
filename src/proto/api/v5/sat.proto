@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package api.v5;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+service PropagationService {
+    rpc GetPropagation(GetPropagationRequest) returns (GetPropagationResponse);
+}
+
+enum ReferenceFrame {
+    REFERENCE_FRAME_UNSPECIFIED = 0;
+    REFERENCE_FRAME_TEME = 1;      // SGP4/SDP4 native
+    REFERENCE_FRAME_ECI_J2000 = 2; // Earth-Centered Inertial (J2000 / EME2000)
+    REFERENCE_FRAME_ECEF = 3;      // Earth-Centered, Earth-Fixed (WGS84)
+}
+
+enum PropagatorType {
+    PROPAGATOR_TYPE_UNSPECIFIED = 0;
+    PROPAGATOR_TYPE_SGP4 = 1;
+    PROPAGATOR_TYPE_SDP4 = 2;
+    PROPAGATOR_TYPE_NUMERICAL = 3;
+}
+
+enum Classification {
+    CLASSIFICATION_UNSPECIFIED = 0;
+    CLASSIFICATION_UNCLASSIFIED = 1;
+    CLASSIFICATION_CLASSIFIED = 2;
+    CLASSIFICATION_SECRET = 3;
+}
+
+message TleInput {
+    // Optional 3LE line 0 (satellite name)
+    string raw_line0 = 1;
+    string raw_line1 = 2;
+    string raw_line2 = 3;
+}
+
+message Tle {
+    string raw_line0 = 1;
+    string raw_line1 = 2;
+    string raw_line2 = 3;
+
+    Line1 line1 = 4;
+    Line2 line2 = 5;
+
+    string satellite_name = 6;
+
+    // NORAD catalog number
+    uint32 satellite_number = 7;
+
+    // Epoch extracted from TLE
+    google.protobuf.Timestamp epoch = 8;
+
+    OrbitElements orbit_elements = 9;
+}
+
+message Vector3 {
+    double x = 1; // km (or km/s for velocity)
+    double y = 2;
+    double z = 3;
+}
+
+message StateVector {
+    Vector3 position = 1; // km
+    Vector3 velocity = 2; // km/s
+    ReferenceFrame frame = 3;
+}
+
+// Geodetic coordinates on WGS84 ellipsoid
+message GeodeticPosition {
+    double latitude_deg = 1;
+    double longitude_deg = 2;
+    double altitude_km = 3;
+}
+
+message OrbitElements {
+    double semi_major_axis_km = 1;
+    double eccentricity = 2;
+    double inclination_deg = 3;
+    double raan_deg = 4;
+    double argument_of_perigee_deg = 5;
+    oneof anomaly {
+        double true_anomaly_deg = 6;
+        double mean_anomaly_deg = 7;
+    }
+}
+
+message Line1 {
+    uint32 satellite_number = 1;
+    Classification classification = 2;
+    int32 launch_year = 3;
+    int32 launch_number = 4;
+    string launch_piece = 5;
+    double raw_epoch = 6;
+    google.protobuf.Timestamp epoch = 7;
+    double first_derivative_mean_motion = 8;  // rev/day^2
+    double second_derivative_mean_motion = 9; // rev/day^3
+    double bstar = 10;                        // 1/earth_radii
+    int32 ephemeris_type = 11;
+    int32 element_set_number = 12;
+    int32 checksum = 13;
+}
+
+message Line2 {
+    uint32 satellite_number = 1;
+    double inclination_deg = 2;
+    double right_ascension_deg = 3;
+    double eccentricity = 4;
+    double argument_of_perigee_deg = 5;
+    double mean_anomaly_deg = 6;
+    double mean_motion_rev_per_day = 7;
+    int32 revolution_number = 8;
+    int32 checksum = 9;
+}
+
+message Propagation {
+    google.protobuf.Timestamp epoch = 1;
+    StateVector state = 2;
+    GeodeticPosition geodetic = 3;
+    PropagatorType propagator = 4;
+}
+
+message GetPropagationRequest {
+    oneof source {
+        // NORAD catalog number
+        uint32 satellite_number = 1;
+        // Caller-supplied TLE or 3LE
+        TleInput tle = 2;
+    }
+
+    // Desired output reference frame (defaults to TEME if unspecified)
+    ReferenceFrame frame = 3;
+
+    // Desired propagator (auto-selected if unspecified)
+    PropagatorType propagator = 4;
+}
+
+message GetPropagationResponse {
+    // Parsed TLE
+    Tle tle = 1;
+
+    // Age of TLE relative to request time (UTC now)
+    google.protobuf.Duration tle_age = 2;
+
+    // Propagation at TLE epoch
+    Propagation at_tle_epoch = 3;
+
+    // Propagation at request time (UTC now)
+    Propagation at_now_utc = 4;
+
+    // Arbitrary N propagations
+    repeated Propagation propagations = 5;
+}

@@ -16,6 +16,23 @@ add_executable(satpos
     utils.cpp
 )
 
+option(GRPC_SERVER_ENABLE_TLS "Enable TLS" ON)
+option(GRPC_SERVER_ENABLE_MUTUAL_TLS "Enable mTLS" ON)
+
+if (GRPC_SERVER_ENABLE_TLS)
+    target_compile_definitions(satpos PRIVATE GRPC_SERVER_ENABLE_TLS)
+endif()
+
+if (GRPC_SERVER_ENABLE_MUTUAL_TLS)
+    target_compile_definitions(satpos PRIVATE GRPC_SERVER_ENABLE_MUTUAL_TLS)
+endif()
+
+set(GRPC_SERVER_TLS_CERTS_DIRECTORY "/Users/sarthak/Documents/code/certme/certs/satpos/")
+
+target_compile_definitions(satpos PRIVATE GRPC_SERVER_TLS_SERVER_KEY_PATH="${GRPC_SERVER_TLS_CERTS_DIRECTORY}/server.key")
+target_compile_definitions(satpos PRIVATE GRPC_SERVER_TLS_SERVER_CERTIFICATE_CHAIN_PATH="${GRPC_SERVER_TLS_CERTS_DIRECTORY}/server.crt")
+target_compile_definitions(satpos PRIVATE GRPC_SERVER_MUTUAL_TLS_CLIENT_ROOT_CA_PATH="${GRPC_SERVER_TLS_CERTS_DIRECTORY}/ca.crt")
+
 # target_compile_definitions(satpos PRIVATE CPPHTTPLIB_OPENSSL_SUPPORT)
 
 # target_include_directories(satpos PRIVATE ${PROJECT_SOURCE_DIR}/include/satpos)

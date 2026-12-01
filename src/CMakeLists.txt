@@ -20,6 +20,7 @@ add_executable(satpos
 
 option(GRPC_SERVER_ENABLE_TLS "Enable TLS" ON)
 option(GRPC_SERVER_ENABLE_MUTUAL_TLS "Enable mTLS" ON)
+option(GRPC_SERVER_PRODUCTION "Production GRPC Server" ON)
 
 if (GRPC_SERVER_ENABLE_TLS)
     target_compile_definitions(satpos PRIVATE GRPC_SERVER_ENABLE_TLS)
@@ -27,6 +28,10 @@ endif()
 
 if (GRPC_SERVER_ENABLE_MUTUAL_TLS)
     target_compile_definitions(satpos PRIVATE GRPC_SERVER_ENABLE_MUTUAL_TLS)
+endif()
+
+if (GRPC_SERVER_PRODUCTION)
+    target_compile_definitions(satpos PRIVATE GRPC_SERVER_PRODUCTION)
 endif()
 
 set(GRPC_SERVER_TLS_CERTS_DIRECTORY "/Users/sarthak/Documents/code/certme/certs/satpos/")

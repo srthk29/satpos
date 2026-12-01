@@ -93,7 +93,11 @@ std::shared_ptr<grpc::ServerCredentials> creds() {
 }
 
 void run_server() {
-    std::string server_address("127.0.0.1:50051");
+    std::string server_address{"127.0.0.1:50051"};
+#ifdef GRPC_SERVER_PRODUCTION
+    server_address = "0.0.0.0:50051";
+#endif
+
     PropogationServiceImpl service;
 
     grpc::ServerBuilder builder;

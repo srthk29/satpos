@@ -1,4 +1,5 @@
 #include <csignal>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -10,24 +11,35 @@
 #include <grpcpp/server_context.h>
 #include <grpcpp/support/status.h>
 
-#include "api/v4/sat.grpc.pb.h"
-#include "api/v4/sat.pb.h"
+#include "api/v5/sat.grpc.pb.h"
+#include "api/v5/sat.pb.h"
 #include "client.h"
 #include "server.h"
+#include "utils.h"
+
+namespace orbit = api::v5;
 
 // Each RPC becomes a virtual method you override
 class PropogationServiceImpl final : public orbit::PropagationService::Service {
   public:
-    grpc::Status GetPropagation(grpc::ServerContext *context,
-                                const orbit::GetPropagationRequest *request,
-                                orbit::GetPropagationResponse *reply) override {
+    grpc::Status GetPropagation(grpc::ServerContext* context,
+                                const orbit::GetPropagationRequest* request,
+                                orbit::GetPropagationResponse* reply) override {
 
         try {
-            std::string tles = get_tle(request->satellite_number());
-            parse_tle(tles, reply);
+            if (request->has_satellite_number()) {
+                std::string tles = get_tle(request->satellite_number());
+                parse_and_propagate(tles, reply);
+            } else {
+                orbit::TleInput _tle = request->tle();
+                libsgp4::Tle tle(_tle.raw_line0(), _tle.raw_line1(),
+                                 _tle.raw_line2());
+
+                propagate(tle, reply);
+            }
 
             return grpc::Status::OK;
-        } catch (const std::exception &e) {
+        } catch (const std::exception& e) {
             return grpc::Status(grpc::INTERNAL, e.what());
         }
     }
